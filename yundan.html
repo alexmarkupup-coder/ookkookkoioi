@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鮨 雲丹｜预约详情</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600&family=Shippori+Mincho:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1610;
+    --ash: #3d3830;
+    --warm-gray: #8c8278;
+    --cream: #f5f0e8;
+    --parchment: #ede8df;
+    --gold: #c4a35a;
+    --gold-light: #dfc07a;
+    --line: rgba(196,163,90,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', 'Shippori Mincho', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ── Header ── */
+  .header {
+    position: relative;
+    text-align: center;
+    padding: 60px 24px 40px;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 32px auto 0;
+  }
+  .mon {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+  .restaurant-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(32px, 8vw, 52px);
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.4s;
+  }
+  .restaurant-name-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--warm-gray);
+    letter-spacing: 0.25em;
+    margin-top: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.55s;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── Greeting ── */
+  .greeting {
+    text-align: center;
+    padding: 40px 0 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.65s;
+  }
+  .greeting-text { font-size: 15px; color: var(--ash); line-height: 2; font-weight: 300; }
+  .guest-name { font-size: 20px; font-weight: 500; color: var(--ink); }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 8px 0 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.75s;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--line);
+  }
+  .divider-kanji {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 16px; color: var(--gold); letter-spacing: 0.1em;
+  }
+
+  /* ── Reservation card ── */
+  .reservation-card {
+    background: #fff;
+    border: 1px solid rgba(196,163,90,0.2);
+    border-radius: 2px;
+    padding: 40px 36px;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.85s;
+    box-shadow: 0 2px 40px rgba(26,22,16,0.06);
+  }
+  .reservation-card::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: 10px; right: 10px; bottom: 10px;
+    border: 1px solid rgba(196,163,90,0.1);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+  .card-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .detail-row {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(196,163,90,0.12);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-icon { font-size: 15px; flex-shrink: 0; width: 22px; text-align: center; }
+  .detail-label {
+    font-size: 11px; letter-spacing: 0.2em;
+    color: var(--warm-gray); min-width: 60px; flex-shrink: 0;
+  }
+  .detail-value {
+    font-size: 15px; font-weight: 500;
+    color: #3b2a1a; letter-spacing: 0.06em; flex: 1;
+  }
+  /* Notes row — multiline */
+  .detail-notes {
+    font-size: 13px; font-weight: 300;
+    color: #5a3e28; letter-spacing: 0.04em;
+    flex: 1; line-height: 1.8; white-space: pre-wrap;
+    font-style: italic;
+  }
+  .detail-notes.empty { color: var(--warm-gray); font-style: normal; font-size: 12px; }
+
+  /* ── Edit entry button ── */
+  .edit-entry-wrap {
+    margin-top: 28px;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1s;
+  }
+  .edit-entry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 32px;
+    border: 1px solid rgba(196,163,90,0.35);
+    background: transparent;
+    color: var(--warm-gray);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .edit-entry-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(196,163,90,0.04);
+  }
+
+  /* ── Modal overlay ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,22,16,0.65);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    overflow-y: auto;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+  .modal-box {
+    background: var(--cream);
+    border: 1px solid rgba(196,163,90,0.25);
+    border-radius: 2px;
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+    transform: translateY(20px) scale(0.98);
+    transition: transform 0.35s ease;
+    box-shadow: 0 20px 60px rgba(26,22,16,0.25);
+    overflow: hidden;
+    margin: auto;
+  }
+  .modal-overlay.active .modal-box { transform: translateY(0) scale(1); }
+
+  .modal-header {
+    padding: 28px 28px 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(196,163,90,0.15);
+  }
+  .modal-header-label { font-size: 10px; letter-spacing: 0.4em; color: var(--gold); margin-bottom: 6px; }
+  .modal-header-title { font-family: 'Shippori Mincho', serif; font-size: 18px; color: var(--ink); letter-spacing: 0.12em; }
+
+  .modal-close {
+    position: absolute; top: 14px; right: 16px;
+    background: none; border: none; color: var(--warm-gray);
+    font-size: 20px; cursor: pointer; line-height: 1; padding: 4px;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--ink); }
+
+  /* Choices */
+  .modal-choices {
+    padding: 24px 28px 28px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .choice-card {
+    border: 1px solid rgba(196,163,90,0.2);
+    border-radius: 1px; padding: 20px 22px;
+    cursor: pointer; transition: all 0.25s; background: #fff;
+  }
+  .choice-card:hover { border-color: var(--gold); background: rgba(196,163,90,0.04); }
+  .choice-card-label { font-size: 10px; letter-spacing: 0.3em; color: var(--gold); margin-bottom: 8px; }
+  .choice-card-title { font-family: 'Shippori Mincho', serif; font-size: 15px; color: var(--ink); letter-spacing: 0.08em; margin-bottom: 6px; }
+  .choice-card-desc { font-size: 12px; color: var(--warm-gray); line-height: 1.7; font-weight: 300; }
+  .phone-link {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    color: var(--ink); font-size: 16px; font-weight: 500; letter-spacing: 0.08em;
+    text-decoration: none; border-bottom: 1px solid var(--gold); padding-bottom: 2px; transition: color 0.2s;
+  }
+  .phone-link:hover { color: var(--gold); }
+
+  /* Password screen */
+  .modal-password { padding: 24px 28px 28px; display: none; }
+  .modal-password.active { display: block; }
+  .pwd-label { font-size: 11px; letter-spacing: 0.3em; color: var(--warm-gray); margin-bottom: 14px; display: block; }
+  .pwd-input-wrap { position: relative; margin-bottom: 14px; }
+  .pwd-input {
+    width: 100%; background: #fff;
+    border: 1px solid rgba(196,163,90,0.3); border-radius: 1px;
+    padding: 13px 16px; font-size: 22px; font-family: inherit; color: var(--ink);
+    letter-spacing: 0.35em; outline: none; text-align: center; transition: border-color 0.2s;
+  }
+  .pwd-input:focus { border-color: var(--gold); }
+  .pwd-input.error { border-color: #c0392b; animation: shake 0.35s ease; }
+  .pwd-error { font-size: 11px; color: #c0392b; letter-spacing: 0.15em; text-align: center; height: 16px; margin-bottom: 14px; }
+  .pwd-submit {
+    width: 100%; padding: 13px; background: var(--ink); color: var(--gold-light);
+    border: none; font-family: 'Noto Serif SC', serif; font-size: 12px;
+    letter-spacing: 0.35em; cursor: pointer; transition: all 0.3s;
+  }
+  .pwd-submit:hover { background: var(--ash); }
+  .pwd-back {
+    display: block; text-align: center; margin-top: 12px; font-size: 11px;
+    letter-spacing: 0.2em; color: var(--warm-gray); cursor: pointer;
+    transition: color 0.2s; background: none; border: none; font-family: inherit; width: 100%;
+  }
+  .pwd-back:hover { color: var(--ink); }
+
+  /* Admin edit panel inside modal */
+  .modal-admin { padding: 0 28px 28px; display: none; }
+  .modal-admin.active { display: block; }
+  .admin-panel-title {
+    font-size: 10px; letter-spacing: 0.35em; color: var(--warm-gray);
+    margin-bottom: 18px; padding-top: 20px;
+    border-top: 1px solid rgba(196,163,90,0.15);
+  }
+  .field-group { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 10px; letter-spacing: 0.25em; color: var(--warm-gray); }
+  .field input, .field select, .field textarea {
+    background: #fff;
+    border: 1px solid rgba(196,163,90,0.25); border-radius: 1px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit;
+    color: var(--ink); outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+  .field textarea { resize: vertical; min-height: 72px; line-height: 1.7; }
+  .field-full { grid-column: 1 / -1; }
+  .save-btn {
+    width: 100%; padding: 13px; background: var(--ink); color: var(--gold-light);
+    border: none; font-family: 'Noto Serif SC', serif; font-size: 12px;
+    letter-spacing: 0.3em; cursor: pointer; transition: all 0.3s; margin-top: 6px;
+  }
+  .save-btn:hover { background: var(--ash); letter-spacing: 0.45em; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* ── Info section — light gold ── */
+  .info-section {
+    margin-top: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.1s;
+  }
+  .info-card {
+    background: linear-gradient(160deg, #f5ecd5 0%, #ede3c4 100%);
+    border: 1px solid rgba(196,163,90,0.28);
+    color: #2e1f0e;
+    padding: 44px 36px 40px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 2px 24px rgba(196,163,90,0.12);
+  }
+  .info-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.7;
+  }
+  /* 鮨 watermark — more visible */
+  .info-card::after {
+    content: '鮨';
+    position: absolute;
+    right: -18px; bottom: -38px;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 160px;
+    opacity: 0.1;
+    color: #b8892a;
+    pointer-events: none;
+    letter-spacing: 0;
+  }
+  .info-card-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px; letter-spacing: 0.4em;
+    color: #8a6320; margin-bottom: 28px;
+  }
+  .info-row {
+    display: flex; gap: 10px; margin-bottom: 14px;
+    font-size: 14px; line-height: 1.8; align-items: flex-start;
+    justify-content: center; text-align: left;
+    max-width: 360px; margin-left: auto; margin-right: auto;
+  }
+  .info-icon { flex-shrink: 0; opacity: 0.85; }
+  .info-text { color: #3a2510; font-weight: 300; letter-spacing: 0.03em; }
+  .info-text.addr { font-size: 15px; font-weight: 400; color: #2a1a08; }
+  .map-link {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 28px; padding: 14px 36px;
+    background: linear-gradient(135deg, rgba(196,163,90,0.28), rgba(196,163,90,0.14));
+    border: 1px solid rgba(140,100,30,0.55);
+    color: #7a5418;
+    text-decoration: none; font-size: 13px; letter-spacing: 0.28em;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+    font-weight: 500;
+  }
+  .map-link::before {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(196,163,90,0.18); opacity: 0; transition: opacity 0.3s;
+  }
+  .map-link:hover::before { opacity: 1; }
+  .map-link:hover {
+    border-color: #b8892a;
+    color: #5a3a08;
+    box-shadow: 0 4px 20px rgba(196,163,90,0.3);
+    transform: translateY(-2px);
+  }
+  .map-link-arrow { font-size: 16px; transition: transform 0.3s; }
+  .map-link:hover .map-link-arrow { transform: translateX(4px); }
+
+  /* ── Gallery ── */
+  .gallery-section {
+    margin-top: 48px; opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.25s;
+  }
+  .section-heading { text-align: center; margin-bottom: 28px; }
+  .section-heading span {
+    font-size: 11px; letter-spacing: 0.4em;
+    color: var(--gold); display: block; margin-bottom: 6px;
+  }
+  .section-heading h3 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 22px; font-weight: 500;
+    color: var(--ink); letter-spacing: 0.12em;
+  }
+  .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .gallery-item { position: relative; overflow: hidden; background: var(--parchment); }
+  .gallery-item.large { grid-column: 1 / -1; }
+  .gallery-placeholder {
+    width: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; padding: 40px 20px; min-height: 150px;
+    border: 1px dashed rgba(196,163,90,0.3);
+    transition: all 0.3s; position: relative; box-sizing: border-box;
+    pointer-events: none; cursor: default;
+  }
+  .gallery-item.large .gallery-placeholder { min-height: 200px; }
+  .gallery-placeholder.super-active {
+    pointer-events: auto; cursor: pointer;
+  }
+  .gallery-placeholder.super-active:hover {
+    border-color: var(--gold); background: rgba(196,163,90,0.04);
+  }
+  .gallery-placeholder input[type="file"] {
+    position: absolute; inset: 0; opacity: 0;
+    width: 100%; height: 100%; display: none;
+  }
+  .gallery-placeholder input[type="file"].super-enabled { display: block; cursor: pointer; }
+  .ph-icon { font-size: 28px; opacity: 0.35; }
+  .ph-label { font-size: 11px; letter-spacing: 0.2em; color: var(--warm-gray); text-align: center; }
+  .ph-label.super-label { display: none; }
+  .gallery-img { width: 100%; height: auto; display: block; transition: transform 0.5s ease; }
+  .gallery-item:hover .gallery-img { transform: scale(1.02); }
+  .gallery-img-wrap { position: relative; width: 100%; }
+  .gallery-img-edit {
+    position: absolute; inset: 0;
+    background: rgba(26,22,16,0.45);
+    display: none; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.3s; cursor: pointer;
+  }
+  .gallery-img-wrap:hover .gallery-img-edit { opacity: 1; }
+  .gallery-img-edit span {
+    color: var(--gold-light); font-size: 12px; letter-spacing: 0.25em;
+    border: 1px solid rgba(196,163,90,0.6); padding: 8px 18px; pointer-events: none;
+  }
+  .gallery-img-edit input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; padding: 48px 24px 20px;
+    opacity: 0; animation: fadeUp 0.8s ease forwards 1.4s;
+  }
+  .footer-text { font-size: 13px; color: var(--warm-gray); line-height: 2.4; font-weight: 300; letter-spacing: 0.05em; }
+  .footer-name { font-family: 'Shippori Mincho', serif; font-size: 16px; color: var(--ash); letter-spacing: 0.18em; margin-top: 12px; }
+  .footer-divider { width: 1px; height: 40px; background: var(--gold); opacity: 0.4; margin: 20px auto; }
+
+  /* ── Super admin entry ── */
+  .super-admin-wrap {
+    text-align: center;
+    padding: 8px 24px 0;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.5s;
+  }
+  .super-admin-btn {
+    background: none; border: none;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 10px; letter-spacing: 0.25em;
+    color: rgba(140,130,120,0.45);
+    cursor: pointer; padding: 6px 12px;
+    transition: color 0.3s;
+  }
+  .super-admin-btn:hover { color: var(--warm-gray); }
+
+  /* ── Super admin modal ── */
+  #superOverlay .modal-box { max-width: 400px; }
+
+  /* Super image manager inside super modal */
+  .super-gallery-manager { padding: 0 28px 28px; display: none; }
+  .super-gallery-manager.active { display: block; }
+  .super-gallery-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 14px; }
+  .super-gallery-thumb {
+    position: relative; background: var(--parchment);
+    border: 1px dashed rgba(196,163,90,0.35);
+    aspect-ratio: 1; overflow: hidden; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .super-gallery-thumb:hover { border-color: var(--gold); }
+  .super-gallery-thumb input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .super-thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .super-thumb-empty {
+    width: 100%; height: 100%; display: flex; align-items: center;
+    justify-content: center; font-size: 22px; opacity: 0.3;
+  }
+  .super-thumb-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(26,22,16,0.55);
+    color: rgba(245,240,232,0.8);
+    font-size: 9px; letter-spacing: 0.15em;
+    text-align: center; padding: 4px;
+    pointer-events: none;
+  }
+
+  /* ── Copyright ── */
+  .copyright {
+    text-align: center;
+    padding: 16px 24px 36px;
+    font-size: 10px;
+    color: rgba(140,130,120,0.5);
+    letter-spacing: 0.1em;
+    line-height: 1.8;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--gold-light);
+    padding: 12px 28px; font-size: 13px; letter-spacing: 0.2em;
+    border-radius: 1px; opacity: 0; transition: all 0.4s ease;
+    z-index: 500; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .reservation-card { padding: 28px 20px; }
+    .field-group { grid-template-columns: 1fr; }
+    .info-card { padding: 28px 20px; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .super-gallery-grid { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="mon">OMAKASE · SHANGHAI</div>
+  <h1 class="restaurant-name">鮨 雲丹</h1>
+  <p class="restaurant-name-en">Sushi Uni · Est. 上海</p>
+</header>
+
+<div class="container">
+
+  <!-- Greeting -->
+  <div class="greeting">
+    <p class="greeting-text">尊敬的贵宾</p>
+    <p class="guest-name" id="displayName">王先生/女士</p>
+    <p class="greeting-text" style="margin-top:8px;">您好！感谢您的信任与选择</p>
+    <p class="greeting-text">您已在 <strong>鮨 雲丹</strong> 预订成功</p>
+  </div>
+
+  <div class="divider"><span class="divider-kanji">御 予 約</span></div>
+
+  <!-- Reservation Card -->
+  <div class="reservation-card">
+    <div class="card-title">— 订 位 详 情 —</div>
+
+    <div class="detail-row">
+      <span class="detail-icon">📅</span>
+      <span class="detail-label">日　期</span>
+      <span class="detail-value" id="dateDisplay">2024年12月21日 星期六</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-icon">⏰</span>
+      <span class="detail-label">时　间</span>
+      <span class="detail-value" id="timeDisplay">18:30</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-icon">👥</span>
+      <span class="detail-label">人　数</span>
+      <span class="detail-value" id="seatsDisplay">2人 · 吧台</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-icon">👤</span>
+      <span class="detail-label">姓　名</span>
+      <span class="detail-value" id="nameDisplay">王先生/女士</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-icon">📞</span>
+      <span class="detail-label">联系电话</span>
+      <span class="detail-value" id="phoneDisplay">138-XXXX-XXXX</span>
+    </div>
+    <!-- Notes row -->
+    <div class="detail-row" style="align-items:flex-start">
+      <span class="detail-icon" style="margin-top:2px">📝</span>
+      <span class="detail-label" style="margin-top:2px">批注</span>
+      <span class="detail-notes empty" id="notesDisplay">暂无特殊需求</span>
+    </div>
+  </div>
+
+  <!-- Edit entry button -->
+  <div class="edit-entry-wrap">
+    <button class="edit-entry-btn" onclick="openModal()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9.5 1.5L12.5 4.5L5 12H2V9L9.5 1.5Z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+      </svg>
+      变 更 预 约 信 息
+    </button>
+  </div>
+
+  <!-- Hidden form refs -->
+  <div style="display:none">
+    <input type="text" id="inputName" value="王先生/女士">
+    <input type="tel" id="inputPhone" value="138-XXXX-XXXX">
+    <input type="date" id="inputDate">
+    <input type="time" id="inputTime" value="18:30">
+    <input type="number" id="inputSeats" value="2">
+    <select id="inputSeatType">
+      <option value="吧台">吧台</option>
+      <option value="包房">包房</option>
+    </select>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Info section — outside container so it can be full-width feel, but constrained -->
+<div class="container" style="padding-top:0">
+
+  <!-- Info Card -->
+  <div class="info-section">
+    <div class="info-card">
+      <div class="info-card-title">— 门 店 信 息 —</div>
+
+      <div class="info-row">
+        <span class="info-icon">🏯</span>
+        <span class="info-text addr">上海市长宁区古北路1088号 3F</span>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">📞</span>
+        <span class="info-text">134-8283-2778</span>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">🚇</span>
+        <span class="info-text">15号线至红宝石路站2号出口，步行390米可到。自驾前来可点击下方导航链接，黄金城道路侧两旁有方便停车位。</span>
+      </div>
+
+      <a href="https://j.map.baidu.com/9e/tZSi" target="_blank" class="map-link">
+        🗺 电子导航 · 点击前往 <span class="map-link-arrow">→</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Gallery Section -->
+  <div class="gallery-section">
+    <div class="section-heading">
+      <span>OUR STORY</span>
+      <h3>店铺风貌 · 匠心料理</h3>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="gallery-item large" id="item0">
+        <div class="gallery-placeholder" id="ph0" data-idx="0">
+          <input type="file" accept="image/*" class="super-upload" data-item="item0" data-ph="ph0">
+          <div class="ph-icon">🏮</div>
+          <div class="ph-label super-label">点击上传<br>店铺环境图</div>
+          <div class="ph-label guest-label">店铺环境</div>
+        </div>
+      </div>
+      <div class="gallery-item small" id="item1">
+        <div class="gallery-placeholder" id="ph1" data-idx="1">
+          <input type="file" accept="image/*" class="super-upload" data-item="item1" data-ph="ph1">
+          <div class="ph-icon">🍣</div>
+          <div class="ph-label super-label">点击上传<br>菜品图</div>
+          <div class="ph-label guest-label">匠心料理</div>
+        </div>
+      </div>
+      <div class="gallery-item small" id="item2">
+        <div class="gallery-placeholder" id="ph2" data-idx="2">
+          <input type="file" accept="image/*" class="super-upload" data-item="item2" data-ph="ph2">
+          <div class="ph-icon">🍶</div>
+          <div class="ph-label super-label">点击上传<br>菜品图</div>
+          <div class="ph-label guest-label">时令食材</div>
+        </div>
+      </div>
+      <div class="gallery-item small" id="item3">
+        <div class="gallery-placeholder" id="ph3" data-idx="3">
+          <input type="file" accept="image/*" class="super-upload" data-item="item3" data-ph="ph3">
+          <div class="ph-icon">🐟</div>
+          <div class="ph-label super-label">点击上传<br>食材图</div>
+          <div class="ph-label guest-label">新鲜食材</div>
+        </div>
+      </div>
+      <div class="gallery-item small" id="item4">
+        <div class="gallery-placeholder" id="ph4" data-idx="4">
+          <input type="file" accept="image/*" class="super-upload" data-item="item4" data-ph="ph4">
+          <div class="ph-icon">🌊</div>
+          <div class="ph-label super-label">点击上传<br>环境图</div>
+          <div class="ph-label guest-label">用餐环境</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-text">
+    鮨 雲丹 全体员工恭候您的光临<br>
+    祝您生活愉快，用餐愉悦
+  </div>
+  <div class="footer-divider"></div>
+  <div class="footer-name">鮨 雲丹 · SUSHI UNI</div>
+  <div style="font-size:11px;color:var(--warm-gray);letter-spacing:0.2em;margin-top:8px;">SHANGHAI · CHANGNING</div>
+</div>
+
+<!-- Super admin entry — small discreet button -->
+<div class="super-admin-wrap">
+  <button class="super-admin-btn" onclick="openSuperModal()">特 殊 管 理</button>
+</div>
+
+<!-- Copyright -->
+<div class="copyright">页面设计 by 雲丹 · 锦辉 ©️（版权所有）</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL 1 — 变更预约（普通管理员）
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event,'modalOverlay')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <div class="modal-header">
+      <div class="modal-header-label">RESERVATION</div>
+      <div class="modal-header-title">预 约 变 更</div>
+    </div>
+
+    <!-- Step 1: Choices -->
+    <div class="modal-choices" id="stepChoices">
+      <div class="choice-card">
+        <div class="choice-card-label">GUEST · 客人通道</div>
+        <div class="choice-card-title">变更预约请致电店家</div>
+        <div class="choice-card-desc">如需修改预约时间、人数等，请直接致电我们，我们将竭诚为您服务。</div>
+        <a class="phone-link" href="tel:13482832778" onclick="copyPhone(event)">📞 13482832778</a>
+      </div>
+      <div class="choice-card" onclick="goToPassword()">
+        <div class="choice-card-label">ADMIN · 管理员通道</div>
+        <div class="choice-card-title">管 理 员 编 辑</div>
+        <div class="choice-card-desc">需要管理员密码，仅限店铺内部人员操作。</div>
+      </div>
+    </div>
+
+    <!-- Step 2: Password -->
+    <div class="modal-password" id="stepPassword">
+      <span class="pwd-label">— 请 输 入 管 理 员 密 码 —</span>
+      <div class="pwd-input-wrap">
+        <input type="password" class="pwd-input" id="pwdInput" maxlength="10"
+          placeholder="••••" oninput="clearPwdError()" onkeydown="if(event.key==='Enter')checkPassword()">
+      </div>
+      <div class="pwd-error" id="pwdError"></div>
+      <button class="pwd-submit" onclick="checkPassword()">确 认 进 入</button>
+      <button class="pwd-back" onclick="goToChoices()">← 返 回</button>
+    </div>
+
+    <!-- Step 3: Admin edit form -->
+    <div class="modal-admin" id="stepAdmin">
+      <div class="admin-panel-title">— 编 辑 预 约 信 息 —</div>
+
+      <div class="field-group">
+        <div class="field">
+          <label>客 人 姓 名</label>
+          <input type="text" id="modalName" placeholder="请输入姓名">
+        </div>
+        <div class="field">
+          <label>联 系 电 话</label>
+          <input type="tel" id="modalPhone" placeholder="请输入电话">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field">
+          <label>预 约 日 期</label>
+          <input type="date" id="modalDate" lang="zh-CN">
+        </div>
+        <div class="field">
+          <label>预 约 时 间</label>
+          <input type="time" id="modalTime">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field">
+          <label>用 餐 人 数</label>
+          <input type="number" id="modalSeats" min="1" max="20">
+        </div>
+        <div class="field">
+          <label>座 位 类 型</label>
+          <select id="modalSeatType">
+            <option value="吧台">吧台</option>
+            <option value="包房">包房</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Notes field — full width -->
+      <div class="field-group">
+        <div class="field field-full">
+          <label>批 注 / 特 殊 需 求</label>
+          <textarea id="modalNotes" placeholder="例：忌口、过敏源、特殊庆典需求等..."></textarea>
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveInfo()">保 存 更 改</button>
+      <button class="pwd-back" onclick="closeModal()" style="margin-top:10px;">关 闭</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL 2 — 特殊管理（超级管理员）
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="superOverlay" onclick="handleOverlayClick(event,'superOverlay')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeSuperModal()">✕</button>
+
+    <div class="modal-header">
+      <div class="modal-header-label">SUPER ADMIN</div>
+      <div class="modal-header-title">特 殊 管 理</div>
+    </div>
+
+    <!-- Step A: Password -->
+    <div class="modal-password active" id="superStepPwd">
+      <span class="pwd-label">— 请 输 入 超 级 管 理 员 密 码 —</span>
+      <div class="pwd-input-wrap">
+        <input type="password" class="pwd-input" id="superPwdInput" maxlength="20"
+          placeholder="••••••" oninput="clearSuperPwdError()" onkeydown="if(event.key==='Enter')checkSuperPassword()">
+      </div>
+      <div class="pwd-error" id="superPwdError"></div>
+      <button class="pwd-submit" onclick="checkSuperPassword()">确 认 进 入</button>
+      <button class="pwd-back" onclick="closeSuperModal()">← 取 消</button>
+    </div>
+
+    <!-- Step B: Super admin panel — image manager -->
+    <div class="super-gallery-manager" id="superStepPanel">
+      <div class="admin-panel-title">— 店 铺 图 片 管 理 —</div>
+
+      <div class="super-gallery-grid" id="superGalleryGrid">
+        <!-- Thumbs generated by JS -->
+      </div>
+
+      <button class="pwd-back" onclick="closeSuperModal()" style="margin-top:18px;">关 闭</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  const WEEKDAYS = ['日','一','二','三','四','五','六'];
+  const ADMIN_PWD = '6888';
+  const SUPER_PWD = 'xujinhui';
+
+  // Image store: index → data URL
+  const imgStore = {};
+
+  /* ─────────────────────────────────────
+     Date helpers
+  ───────────────────────────────────── */
+  function todayStr() {
+    const d = new Date();
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const dd = String(d.getDate()).padStart(2,'0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr + 'T00:00:00');
+    return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${WEEKDAYS[d.getDay()]}`;
+  }
+
+  /* ─────────────────────────────────────
+     Modal helpers
+  ───────────────────────────────────── */
+  function handleOverlayClick(e, id) {
+    if (e.target === document.getElementById(id)) {
+      if (id === 'modalOverlay') closeModal();
+      else closeSuperModal();
+    }
+  }
+
+  /* ── Regular admin modal ── */
+  function openModal() {
+    goToChoices();
+    // Pre-fill form with current display values
+    document.getElementById('modalName').value = document.getElementById('nameDisplay').textContent;
+    document.getElementById('modalPhone').value = document.getElementById('phoneDisplay').textContent;
+    document.getElementById('modalDate').value = todayStr();
+    document.getElementById('modalTime').value = document.getElementById('timeDisplay').textContent;
+    const seatsText = document.getElementById('seatsDisplay').textContent; // e.g. "2人 · 吧台"
+    const parts = seatsText.split('人 · ');
+    document.getElementById('modalSeats').value = parts[0] || '2';
+    document.getElementById('modalSeatType').value = parts[1] || '吧台';
+    const notesEl = document.getElementById('notesDisplay');
+    document.getElementById('modalNotes').value = notesEl.classList.contains('empty') ? '' : notesEl.textContent;
+    document.getElementById('modalOverlay').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+
+  function goToChoices() {
+    document.getElementById('stepChoices').style.display = 'flex';
+    document.getElementById('stepPassword').classList.remove('active');
+    document.getElementById('stepAdmin').classList.remove('active');
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdError').textContent = '';
+  }
+
+  function goToPassword() {
+    document.getElementById('stepChoices').style.display = 'none';
+    document.getElementById('stepPassword').classList.add('active');
+    document.getElementById('stepAdmin').classList.remove('active');
+    setTimeout(() => document.getElementById('pwdInput').focus(), 100);
+  }
+
+  function clearPwdError() {
+    document.getElementById('pwdError').textContent = '';
+    document.getElementById('pwdInput').classList.remove('error');
+  }
+
+  function checkPassword() {
+    const val = document.getElementById('pwdInput').value;
+    if (val === ADMIN_PWD) {
+      document.getElementById('stepPassword').classList.remove('active');
+      document.getElementById('stepAdmin').classList.add('active');
+    } else {
+      const inp = document.getElementById('pwdInput');
+      inp.classList.add('error');
+      document.getElementById('pwdError').textContent = '密码错误，请重试';
+      inp.value = '';
+      setTimeout(() => inp.classList.remove('error'), 400);
+    }
+  }
+
+  /* ── Super admin modal ── */
+  function openSuperModal() {
+    document.getElementById('superStepPwd').classList.add('active');
+    document.getElementById('superStepPanel').classList.remove('active');
+    document.getElementById('superPwdInput').value = '';
+    document.getElementById('superPwdError').textContent = '';
+    document.getElementById('superOverlay').classList.add('active');
+    setTimeout(() => document.getElementById('superPwdInput').focus(), 150);
+  }
+
+  function closeSuperModal() {
+    document.getElementById('superOverlay').classList.remove('active');
+  }
+
+  function clearSuperPwdError() {
+    document.getElementById('superPwdError').textContent = '';
+    document.getElementById('superPwdInput').classList.remove('error');
+  }
+
+  function checkSuperPassword() {
+    const val = document.getElementById('superPwdInput').value;
+    if (val === SUPER_PWD) {
+      document.getElementById('superStepPwd').classList.remove('active');
+      document.getElementById('superStepPanel').classList.add('active');
+      renderSuperGallery();
+      enableSuperUpload();
+    } else {
+      const inp = document.getElementById('superPwdInput');
+      inp.classList.add('error');
+      document.getElementById('superPwdError').textContent = '密码错误，请重试';
+      inp.value = '';
+      setTimeout(() => inp.classList.remove('error'), 400);
+    }
+  }
+
+  /* ─────────────────────────────────────
+     Super gallery manager
+  ───────────────────────────────────── */
+  const GALLERY_META = [
+    { id:'item0', ph:'ph0', icon:'🏮', label:'店铺环境' },
+    { id:'item1', ph:'ph1', icon:'🍣', label:'匠心料理' },
+    { id:'item2', ph:'ph2', icon:'🍶', label:'时令食材' },
+    { id:'item3', ph:'ph3', icon:'🐟', label:'新鲜食材' },
+    { id:'item4', ph:'ph4', icon:'🌊', label:'用餐环境' },
+  ];
+
+  function renderSuperGallery() {
+    const grid = document.getElementById('superGalleryGrid');
+    grid.innerHTML = '';
+    GALLERY_META.forEach((meta, idx) => {
+      const thumb = document.createElement('div');
+      thumb.className = 'super-gallery-thumb';
+      thumb.dataset.idx = idx;
+
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.addEventListener('change', (e) => superUploadImage(e, idx, meta));
+      thumb.appendChild(inp);
+
+      if (imgStore[idx]) {
+        const img = document.createElement('img');
+        img.src = imgStore[idx];
+        img.className = 'super-thumb-img';
+        thumb.appendChild(img);
+      } else {
+        const empty = document.createElement('div');
+        empty.className = 'super-thumb-empty';
+        empty.textContent = meta.icon;
+        thumb.appendChild(empty);
+      }
+
+      const lbl = document.createElement('div');
+      lbl.className = 'super-thumb-label';
+      lbl.textContent = meta.label;
+      thumb.appendChild(lbl);
+
+      grid.appendChild(thumb);
+    });
+  }
+
+  function superUploadImage(e, idx, meta) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const dataUrl = ev.target.result;
+      imgStore[idx] = dataUrl;
+      applyImageToGallery(idx, meta, dataUrl);
+      renderSuperGallery(); // refresh thumbs
+      showToast('✓ 图片已更新');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyImageToGallery(idx, meta, dataUrl) {
+    const item = document.getElementById(meta.id);
+    const ph = document.getElementById(meta.ph);
+
+    // Remove existing wrap if any
+    const existingWrap = item.querySelector('.gallery-img-wrap');
+    if (existingWrap) existingWrap.remove();
+
+    ph.style.display = 'none';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'gallery-img-wrap';
+
+    const img = document.createElement('img');
+    img.src = dataUrl;
+    img.className = 'gallery-img';
+
+    wrap.appendChild(img);
+    item.appendChild(wrap);
+  }
+
+  /* Enable super upload on the gallery placeholders in the main page */
+  function enableSuperUpload() {
+    document.querySelectorAll('.gallery-placeholder').forEach(ph => {
+      ph.classList.add('super-active');
+      const inp = ph.querySelector('.super-upload');
+      if (inp) inp.classList.add('super-enabled');
+      const superLabel = ph.querySelector('.super-label');
+      const guestLabel = ph.querySelector('.guest-label');
+      if (superLabel) superLabel.style.display = '';
+      if (guestLabel) guestLabel.style.display = 'none';
+    });
+    // Bind inline placeholder uploads too
+    document.querySelectorAll('.super-upload').forEach(inp => {
+      if (!inp._bound) {
+        inp._bound = true;
+        inp.addEventListener('change', function(e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const itemId = this.dataset.item;
+          const phId = this.dataset.ph;
+          const idx = parseInt(document.getElementById(phId).dataset.idx);
+          const meta = GALLERY_META[idx];
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            imgStore[idx] = ev.target.result;
+            applyImageToGallery(idx, meta, ev.target.result);
+            showToast('✓ 图片已上传');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+    });
+  }
+
+  /* ─────────────────────────────────────
+     Phone copy + dial
+  ───────────────────────────────────── */
+  function copyPhone(e) {
+    e.preventDefault();
+    navigator.clipboard.writeText('13482832778').catch(() => {});
+    showToast('📋 号码已复制，即将拨号');
+    setTimeout(() => { window.location.href = 'tel:13482832778'; }, 600);
+  }
+
+  /* ─────────────────────────────────────
+     Save reservation
+  ───────────────────────────────────── */
+  function saveInfo() {
+    const name  = document.getElementById('modalName').value.trim() || '贵宾';
+    const phone = document.getElementById('modalPhone').value.trim() || '—';
+    const dateVal = document.getElementById('modalDate').value;
+    const time  = document.getElementById('modalTime').value;
+    const seats = document.getElementById('modalSeats').value;
+    const seatType = document.getElementById('modalSeatType').value;
+    const notes = document.getElementById('modalNotes').value.trim();
+
+    document.getElementById('displayName').textContent = name;
+    document.getElementById('nameDisplay').textContent = name;
+    document.getElementById('phoneDisplay').textContent = phone;
+    document.getElementById('dateDisplay').textContent = formatDate(dateVal);
+    document.getElementById('timeDisplay').textContent = time;
+    document.getElementById('seatsDisplay').textContent = `${seats}人 · ${seatType}`;
+
+    const notesEl = document.getElementById('notesDisplay');
+    if (notes) {
+      notesEl.textContent = notes;
+      notesEl.classList.remove('empty');
+    } else {
+      notesEl.textContent = '暂无特殊需求';
+      notesEl.classList.add('empty');
+    }
+
+    closeModal();
+    showToast('✓ 预约信息已更新');
+  }
+
+  /* ─────────────────────────────────────
+     Toast
+  ───────────────────────────────────── */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  /* ─────────────────────────────────────
+     Init
+  ───────────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', () => {
+    // Default date display
+    document.getElementById('dateDisplay').textContent = formatDate(todayStr());
+  });
+</script>
+</body>
+</html>
